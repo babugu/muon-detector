@@ -1,0 +1,50 @@
+# CMake & C++ Build Artifacts
+build/
+cmake-build-*/
+out/
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.exe
+*.a
+exampleB1
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cbp
+.idea/
+.vscode/
+
+# Geant4 / CERN ROOT Outputs
+*.root
+*.heprep
+*.prim
+*.wrl
+G4History.macro
+
+# Altium Designer Backups, Logs & Previews
+hardware/**/History/
+hardware/**/Project Logs for */
+hardware/**/__Previews/
+hardware/**/*.htm
+hardware/**/*.LOG
+hardware/**/*.Zip
+
+# MATLAB Temporary & Large Raw Oscilloscope Data
+*.asv
+*.mat
+*.wfm
+*.WFM
+*.fig
+
+# Camera RAW & OS Junk
+*.ARW
+*.arw
+*.tmp
+~$*
+~WRL*
+.DS_Store
+Thumbs.db
