@@ -5,7 +5,7 @@
 [![Hardware: Altium Designer](https://img.shields.io/badge/Hardware-Altium%20Designer%202L-green.svg)](./hardware/)
 [![Analysis: MATLAB WFM#003](https://img.shields.io/badge/Analysis-MATLAB%20WFM%23003-blueviolet.svg)](./analysis/)
 
-> **Full-Stack Weak Optical Pulse Detection Prototype** | 基于国产塑料闪烁体与 SiPM 的微弱光脉冲探测全链路闭环  
+> **Full-Stack Weak Optical Pulse Detection Prototype** | 基于国产塑料闪烁体与 SiPM 的微弱光脉冲探测  
 > *Monte Carlo Optical Simulation → Custom SiPM Readout PCB → Physical Assembly → Multi-Source Bench Characterization → Tektronix WFM#003 Binary Waveform Pipeline*
 
 This repository documents the end-to-end engineering design, bench characterization, and signal processing of a **portable single-unit cosmic-ray muon detector** built from a **`20 × 50 × 400 mm³` EJ-200 plastic scintillator** and dual-ended **`4 × 4 mm²` onsemi (SensL) MicroFJ-40035-TSV SiPMs**.
