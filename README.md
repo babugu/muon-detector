@@ -8,21 +8,33 @@
 > **Full-Stack Weak Optical Pulse Detection Prototype** | 基于国产塑料闪烁体与 SiPM 的微弱光脉冲探测器  
 > *Monte Carlo Optical Simulation → Custom SiPM Readout PCB → Physical Assembly → Multi-Source Bench Characterization → Tektronix WFM#003 Binary Waveform Pipeline*
 
+> [!IMPORTANT]
+> **Scope & Reproducibility Disclosure**: This repository archives a **single-unit** detector prototype (hardware design files, historical documentation, static MATLAB scripts, and a Geant4 optical benchmark). The archived `simulation/` source code runs a **`4 × 4 × 20 mm³` LYSO + `511 keV γ`** benchmark (not the **`EJ-200 + cosmic muon`** configuration behind the historical Chapter 3 histograms in `analysis/figures/`), and raw `.wfm` waveforms are excluded from Git. Accordingly, this repository serves as an engineering/documentation archive rather than a one-click reproduction of historical thesis plots.
+
 This repository documents the end-to-end engineering design, bench characterization, and signal processing of a **portable single-unit cosmic-ray muon detector** built from a **`20 × 50 × 400 mm³` EJ-200 plastic scintillator** and dual-ended **`4 × 4 mm²` onsemi (SensL) MicroFJ-40035-TSV SiPMs**.
 
 ---
 
-## Key Quantitative Outcomes
+## Hardware & Experimental Evidence
 
-| Metric / Deliverable | Verified Result |
+| Assembled Dual-Ended Detector | Custom SiPM Readout PCBs | Tektronix MSO54 Single-Pulse Capture |
+| :---: | :---: | :---: |
+| ![Assembled Detector](./docs/images/detector_assembled_overview.jpg) | ![SiPM Readout PCB](./docs/images/sipm_readout_pcb.jpg) | ![Oscilloscope Pulse](./docs/images/oscilloscope_sipm_pulse.jpg) |
+| *Light-tight `400 mm` EJ-200 bar wrapped in Al foil & black fiber tape with 4 edge SMA ports.* | *`20 × 60 mm²` etched 2-layer readout boards with mounted `J40035` SiPMs and SMA connectors.* | *MSO54 (`5 mV/div`, `200 ns/div`, `50 Ω`, `FastFrame: 5000`) showing ~6.8 mV SiPM pulse.* |
+
+---
+
+## Key Quantitative Outcomes & Status
+
+| Metric / Deliverable | Recorded Value & Scope |
 |---|---|
-| **Measured Cosmic-Ray Muon Detection Efficiency** | **`40.8%`** (reported as **`40%`**, `5,000` events in `3,676.2 s` over `200 cm²` active area at `30 V` bias, `25 mV` trigger) |
-| **Cs-137 γ Benchmark Efficiency** | **`3.4%`** (`20,000` events in `3.28 s` under `1.79 × 10⁵ Bq` planar Cs-137 source) |
-| **Raw Oscilloscope Dataset Processed** | **`86` Tektronix `.wfm` files (`5.17 GB`)** parsed via self-written `188`-line `:WFM#003` binary decoder |
-| **Geant4 Simulation** | `7` custom C++ classes (`26 KB` `DetectorConstruction.cc`) + `50,000`-event MIP peak at **`4.4 MeV`** |
-| **Readout PCB** | Custom `20 × 60 mm²` 2-layer Altium Designer board with RC bias filtering (`<20 mVpp` ripple) & SMA output |
+| **Apparent Cosmic-Ray Muon Detection Efficiency** | **`40.8%`** (reported as **`40%`**, estimated via `5,000` triggers in `3,676.2 s` over `200 cm²` against a reference sea-level flux at `30 V` bias, `25 mV` trigger; background, acceptance, and dead-time unsubtracted) |
+| **Cs-137 γ Response Test** | Qualitative `20,000` events in `3.28 s` recorded; percentage efficiency **withdrawn pending denominator reconciliation** (see [`docs/calibration_protocol.md`](./docs/calibration_protocol.md)) |
+| **Raw Oscilloscope Dataset** | Historical archive scale: **`86` Tektronix `.wfm` files (`5.17 GB`)** (excluded from Git; committed analysis scripts reference `54` distinct filenames via `:WFM#003` parser) |
+| **Geant4 Simulation Snapshot** | `7` C++ classes derived from Geant4 B1 (`LYSO + 511 keV γ` optical snapshot); archived Chapter 3 ROOT histograms (`50,000` events, EJ-200 μ) come from a separate historical configuration |
+| **Readout PCB** | Custom `20 × 60 mm²` 2-layer Altium Designer board with RC bias filtering (`<20 mVpp` ripple design requirement) & SMA output |
 
-*(Scope Note: This project validates a **single-unit** detector module as an experimental building block; multi-unit muon scattering tomography remains future work.)*
+*(Scope Note: This project validates a **single-unit** detector module as an experimental building block; multi-unit muon scattering tomography and WLS-fiber upgrades remain future work.)*
 
 ---
 
@@ -65,15 +77,6 @@ flowchart LR
 
 ---
 
-## Hardware & Experimental Evidence
-
-| Assembled Dual-Ended Detector | Custom SiPM Readout PCBs | Tektronix MSO54 Single-Pulse Capture |
-| :---: | :---: | :---: |
-| ![Assembled Detector](./docs/images/detector_assembled_overview.jpg) | ![SiPM Readout PCB](./docs/images/sipm_readout_pcb.jpg) | ![Oscilloscope Pulse](./docs/images/oscilloscope_sipm_pulse.jpg) |
-| *Light-tight `400 mm` EJ-200 bar wrapped in Al foil & black fiber tape with 4 edge SMA ports.* | *`20 × 60 mm²` etched 2-layer readout boards with mounted `J40035` SiPMs and SMA connectors.* | *MSO54 (`5 mV/div`, `200 ns/div`, `50 Ω`, `FastFrame: 5000`) showing ~6.8 mV SiPM pulse.* |
-
----
-
 ## Engineering Trade-Offs
 
 ### 1. Plastic Scintillator + SiPM vs. Gas Detectors (Drift Chamber / RPC / MRPC)
@@ -90,7 +93,7 @@ flowchart LR
 - **SiPM (`MicroFJ-40035-TSV`)** operates at `30 V` (`Vbr ~24.5 V + ~5.5 V` overvoltage), is millimeter-compact (`4 × 4 mm²`), immune to magnetic fields, and achieves `~50%` peak PDE at `400–450 nm`—matching EJ-200's `415 nm` emission without bulky HV dividers or vacuum glass fragility.
 
 ### 3. Efficiency Bottleneck & WLS Fiber Outlook
-- Direct end-face coupling (`4 × 4 mm²` SiPM vs. `20 × 50 mm²` cross-section = `1.6%` area ratio) causes multi-bounce self-absorption losses, limiting measured efficiency to `40.8%`. Embedding a **Wavelength-Shifting (WLS) fiber** (e.g., BCF-91A) along the bar axis is the primary documented upgrade path toward `>80%` efficiency.
+- Direct end-face coupling (`4 × 4 mm²` SiPM vs. `20 × 50 mm²` cross-section = `1.6%` single-end window area ratio) contributes to self-absorption losses alongside geometric and optical-collection factors. Embedding a **Wavelength-Shifting (WLS) fiber** (e.g., BCF-91A) along the bar axis is noted as a **future upgrade outlook** (target `>80%` efficiency, untested).
 
 ---
 
